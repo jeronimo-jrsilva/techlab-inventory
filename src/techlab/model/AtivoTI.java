@@ -2,52 +2,48 @@ package techlab.model;
 
 public abstract class AtivoTI {
 
-    // 1. Contador estático para geração automática de IDs únicos
-    private static int proximoIdAtivo = 0;
+    // 0. Contador estático para geração automática de IDs em memória
+    private static int proximoId = 0;
 
-    // 2. Atributos Privados (Encapsulamento rígido)
+    // 1. Atributos Privados (Encapsulamento rígido)
     private int id;
     private String patrimonio;     // Código de tombamento (ex: "PAT-2026-001")
     private String modelo;         // Modelo do equipamento (ex: "Dell PowerEdge R740")
     private String dataAquisicao;  // Data de aquisição (ex: "2026-01-15")
     private String status;         // "Ativo", "EmManutencao" ou "Descartado"
 
-    // 3. Construtor Completo com geração automática de ID
-    public AtivoTI(String patrimonio, String modelo, String dataAquisicao, String status) {
-        this.id = ++proximoIdAtivo;
+    // 2. Construtor Completo (usado ao reconstruir objetos vindos do Banco de Dados)
+    public AtivoTI(int id, String patrimonio, String modelo, String dataAquisicao, String status) {
+        this.id = id;
+        if (id > proximoId) {
+            proximoId = id;
+        }
         this.patrimonio = patrimonio;
         this.modelo = modelo;
         this.dataAquisicao = dataAquisicao;
         setStatus(status); // Chama o setter para usar a validação de status
     }
 
-    // 4. Sobrecarga do Construtor (Status padrão é "Ativo" e ID automático)
-    public AtivoTI(String patrimonio, String modelo, String dataAquisicao) {
-        this(patrimonio, modelo, dataAquisicao, "Ativo");
-    }
-
-    // 5. Construtor com ID explícito (útil para persistência/banco de dados)
-    public AtivoTI(int id, String patrimonio, String modelo, String dataAquisicao, String status) {
-        this.id = id;
-        if (id > proximoIdAtivo) {
-            proximoIdAtivo = id;
-        }
-        this.patrimonio = patrimonio;
-        this.modelo = modelo;
-        this.dataAquisicao = dataAquisicao;
-        setStatus(status);
-    }
-
-    // 6. Sobrecarga com ID explícito e status padrão
+    // 3. Sobrecarga com ID explícito e status padrão "Ativo"
     public AtivoTI(int id, String patrimonio, String modelo, String dataAquisicao) {
         this(id, patrimonio, modelo, dataAquisicao, "Ativo");
     }
 
-    // 7. Método Abstrato (Polimorfismo Obrigatório)
+    // 4. Sobrecarga sem ID (gera ID automático para novos cadastros)
+    public AtivoTI(String patrimonio, String modelo, String dataAquisicao, String status) {
+        this(++proximoId, patrimonio, modelo, dataAquisicao, status);
+    }
+
+    // 5. Sobrecarga sem ID e com status padrão "Ativo"
+    public AtivoTI(String patrimonio, String modelo, String dataAquisicao) {
+        this(patrimonio, modelo, dataAquisicao, "Ativo");
+    }
+
+    // 4. Método Abstrato (Polimorfismo Obrigatório)
     // As subclasses (Servidor, EstacaoTrabalho, etc.) SERÃO OBRIGADAS a implementar como calculam seu custo.
     public abstract double calcularCustoManutencaoMensal();
 
-    // 8. Getters e Setters
+    // 5. Getters e Setters
     public int getId() {
         return id;
     }
@@ -94,7 +90,7 @@ public abstract class AtivoTI {
         }
     }
 
-    // 9. Sobrescrita do toString() para exibição formatada
+    // 6. Sobrescrita do toString() para exibição formatada
     @Override
     public String toString() {
         return String.format("ID: %d | Patrimônio: %s | Modelo: %s | Aquisição: %s | Status: %s | Custo Manutenção: R$ %.2f",

@@ -16,7 +16,7 @@ public class ChamadoSuporte implements INotificavel {
     private boolean aberto; // true se o chamado está aberto, false se está fechado
     private AtivoTI ativoRelacionado; // Associação: um chamado está ligado a um AtivoTI
 
-    // 3. Construtor completo (ID não é mais um parâmetro)
+    // 3. Construtor completo para novos chamados (ID gerado automaticamente)
     public ChamadoSuporte(String titulo, String descricao, String prioridade,
             String dataAbertura, AtivoTI ativoRelacionado) {
         this.id = ++proximoIdChamado; // Incrementa e atribui o ID antes de qualquer coisa
@@ -25,6 +25,21 @@ public class ChamadoSuporte implements INotificavel {
         this.prioridade = prioridade;
         this.dataAbertura = dataAbertura;
         this.aberto = true; // Todo chamado nasce ABERTO por padrão
+        this.ativoRelacionado = ativoRelacionado;
+    }
+
+    // 3b. Construtor com ID explícito (usado pelo DAO ao reconstruir do Banco de Dados)
+    public ChamadoSuporte(int id, String titulo, String descricao, String prioridade,
+            String dataAbertura, boolean aberto, AtivoTI ativoRelacionado) {
+        this.id = id;
+        if (id > proximoIdChamado) {
+            proximoIdChamado = id;
+        }
+        this.titulo = titulo;
+        this.descricao = descricao;
+        this.prioridade = prioridade;
+        this.dataAbertura = dataAbertura;
+        this.aberto = aberto;
         this.ativoRelacionado = ativoRelacionado;
     }
 

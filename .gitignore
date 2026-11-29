@@ -1,20 +1,4 @@
-﻿# Byte-code
-*.class
 bin/
-bin_test/
-*.jar
-*.war
-*.ear
-
-# Logs and databases
-*.log
-*.db
-*.sqlite
-
-# IDE
-.idea/
-.vscode/
-*.iml
-.settings/
-.project
-.classpath
+*.class
+database/techlab.db
+database/relatorio_ativos.csv

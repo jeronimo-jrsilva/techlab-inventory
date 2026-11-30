@@ -1,5 +1,7 @@
 package techlab.model;
 
+import java.util.Objects;
+
 public abstract class AtivoTI {
 
     // 0. Contador estático para geração automática de IDs em memória
@@ -14,14 +16,14 @@ public abstract class AtivoTI {
 
     // 2. Construtor Completo (usado ao reconstruir objetos vindos do Banco de Dados)
     public AtivoTI(int id, String patrimonio, String modelo, String dataAquisicao, String status) {
-        this.id = id;
+        this.setId(id);
         if (id > proximoId) {
             proximoId = id;
         }
-        this.patrimonio = patrimonio;
-        this.modelo = modelo;
-        this.dataAquisicao = dataAquisicao;
-        setStatus(status); // Chama o setter para usar a validação de status
+        this.setPatrimonio(patrimonio);
+        this.setModelo(modelo);
+        this.setDataAquisicao(dataAquisicao);
+        this.setStatus(status); // Chama o setter para usar a validação de status
     }
 
     // 3. Sobrecarga com ID explícito e status padrão "Ativo"
@@ -49,6 +51,9 @@ public abstract class AtivoTI {
     }
 
     public void setId(int id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("ID do ativo deve ser um inteiro positivo.");
+        }
         this.id = id;
     }
 
@@ -57,7 +62,10 @@ public abstract class AtivoTI {
     }
 
     public void setPatrimonio(String patrimonio) {
-        this.patrimonio = patrimonio;
+        if (patrimonio == null || patrimonio.trim().isEmpty()) {
+            throw new IllegalArgumentException("Código de patrimônio é obrigatório.");
+        }
+        this.patrimonio = patrimonio.trim();
     }
 
     public String getModelo() {
@@ -65,7 +73,10 @@ public abstract class AtivoTI {
     }
 
     public void setModelo(String modelo) {
-        this.modelo = modelo;
+        if (modelo == null || modelo.trim().isEmpty()) {
+            throw new IllegalArgumentException("Modelo do equipamento é obrigatório.");
+        }
+        this.modelo = modelo.trim();
     }
 
     public String getDataAquisicao() {
@@ -73,7 +84,10 @@ public abstract class AtivoTI {
     }
 
     public void setDataAquisicao(String dataAquisicao) {
-        this.dataAquisicao = dataAquisicao;
+        if (dataAquisicao == null || dataAquisicao.trim().isEmpty()) {
+            throw new IllegalArgumentException("Data de aquisição é obrigatória.");
+        }
+        this.dataAquisicao = dataAquisicao.trim();
     }
 
     public String getStatus() {
@@ -83,6 +97,7 @@ public abstract class AtivoTI {
     public void setStatus(String status) {
         if (status != null && (status.equalsIgnoreCase("Ativo") ||
                                status.equalsIgnoreCase("EmManutencao") ||
+                               status.equalsIgnoreCase("Em Manutenção") ||
                                status.equalsIgnoreCase("Descartado"))) {
             this.status = status;
         } else {
@@ -90,7 +105,25 @@ public abstract class AtivoTI {
         }
     }
 
-    // 6. Sobrescrita do toString() para exibição formatada
+    // 6. Contrato equals() e hashCode() baseado na identidade lógica do patrimônio
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || !(obj instanceof AtivoTI)) {
+            return false;
+        }
+        AtivoTI outro = (AtivoTI) obj;
+        return Objects.equals(this.patrimonio, outro.patrimonio);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.patrimonio);
+    }
+
+    // 7. Sobrescrita do toString() para exibição formatada
     @Override
     public String toString() {
         return String.format("ID: %d | Patrimônio: %s | Modelo: %s | Aquisição: %s | Status: %s | Custo Manutenção: R$ %.2f",
